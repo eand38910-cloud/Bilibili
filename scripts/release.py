@@ -723,8 +723,8 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
     if not re_version(version):
         raise ValueError("Invalid installer version")
     stage_dir = stage_dir.resolve()
-    if not (stage_dir / "MaaPetit.exe").is_file():
-        raise ValueError("Installer input must contain MaaPetit.exe at its root")
+    if not (stage_dir / "Bilibili.exe").is_file():
+        raise ValueError("Installer input must contain Bilibili.exe at its root")
     app_project = resolve_installer_project(stage_dir, project)
     output_exe = output_exe.resolve()
     output_exe.parent.mkdir(parents=True, exist_ok=True)
@@ -763,15 +763,15 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
                     if relative.is_absolute() or ".." in relative.parts or any(":" in p for p in relative.parts):
                         raise ValueError("Unsafe installer ZIP path")
                     archive.extract(entry, stage)
-            if not (stage / "MaaPetit.exe").is_file():
-                roots = [p.parent for p in stage.glob("*/MaaPetit.exe")]
+            if not (stage / "Bilibili.exe").is_file():
+                roots = [p.parent for p in stage.glob("*/Bilibili.exe")]
                 if len(roots) != 1:
                     raise ValueError("ZIP must contain one MaaPetit runtime")
                 stage = roots[0]
         else:
             raise ValueError("Installer --input must be a portable ZIP or runtime directory")
         version = read_json(stage / "interface.json")["version"]
-        return build_installer(stage, version, output or ROOT / "artifacts" / f"MaaPetit-v{version}-win-x86_64-setup.exe")
+        return build_installer(stage, version, output or ROOT / "artifacts" / f"Bilibili-v{version}-win-x86_64-setup.exe")
 
 
 def package(executable: Path, *, client_cache: Path | None = None, save_cache: Path | None = None,
@@ -793,7 +793,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
     stage = ROOT / ".build/staging" / uuid.uuid4().hex
     try:
         stage = prepare(stage, verify=False)
-        shutil.copy2(executable, stage / "MaaPetit.exe")
+        shutil.copy2(executable, stage / "Bilibili.exe")
         shutil.copy2(executable.with_name("maapetitd.exe"), stage / "maapetitd.exe")
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
@@ -818,19 +818,19 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             (p.relative_to(stage_resolved).as_posix() for p in release_files),
         )
         out = ROOT / "artifacts"
-        binary_zip = out / f"MaaPetit-v{version}-win-x86_64.zip"
-        source_zip = out / f"MaaPetit-v{version}-source.zip"
+        binary_zip = out / f"Bilibili-v{version}-win-x86_64.zip"
+        source_zip = out / f"Bilibili-v{version}-source.zip"
         write_zip(binary_zip, release_files, stage)
         write_zip(source_zip, files, ROOT)
         packages = [binary_zip, source_zip]
-        installer_exe = out / f"MaaPetit-v{version}-win-x86_64-setup.exe"
+        installer_exe = out / f"Bilibili-v{version}-win-x86_64-setup.exe"
         if compiler is not None:
             packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler))
         else:
             print("Installer skipped (--installer skip or NSIS unavailable); portable and source archives are unchanged.", flush=True)
             # Do not accidentally upload a stale installer from a prior package run.
             installer_exe.unlink(missing_ok=True)
-        checksum_path = out / f"MaaPetit-v{version}-SHA256SUMS.txt"
+        checksum_path = out / f"Bilibili-v{version}-SHA256SUMS.txt"
         checksum_path.write_text("".join(f"{sha256(path)}  {path.name}\n" for path in packages), encoding="utf-8")
         print(f"Release package: {binary_zip}\nCorresponding source: {source_zip}\nChecksums: {checksum_path}", flush=True)
     finally:
