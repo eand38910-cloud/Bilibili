@@ -5,7 +5,7 @@
 
 Name "Bilibili"
 OutFile "${OUTPUT_FILE}"
-InstallDir "$LOCALAPPDATA\Programs\MaaPetit"
+InstallDir "$LOCALAPPDATA\Programs\Bilibili"
 InstallDirRegKey HKCU "Software\MaaPetit" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -662,8 +662,8 @@ core_files_ready:
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
 SectionEnd
 Section "$(StartMenu)" SEC_START
-  CreateDirectory "$SMPROGRAMS\MaaPetit"
-  CreateShortcut "$SMPROGRAMS\MaaPetit\Bilibili.lnk" "$INSTDIR\Bilibili.exe"
+  CreateDirectory "$SMPROGRAMS\Bilibili"
+  CreateShortcut "$SMPROGRAMS\Bilibili\Bilibili.lnk" "$INSTDIR\Bilibili.exe"
 SectionEnd
 Section /o "$(Desktop)" SEC_DESKTOP
   CreateShortcut "$DESKTOP\Bilibili.lnk" "$INSTDIR\Bilibili.exe"
@@ -819,8 +819,13 @@ Section "Uninstall"
   ${EndIf}
   ; 6. Delete only the installed runtime manifest, not arbitrary user files.
   !include "${UNINSTALL_FILES}"
+  Delete "$SMPROGRAMS\Bilibili\Bilibili.lnk"
+  RMDir "$SMPROGRAMS\Bilibili"
+  ; Remove shortcuts from the previous branded install as well.
+  Delete "$SMPROGRAMS\MaaPetit\MaaPetit.lnk"
   Delete "$SMPROGRAMS\MaaPetit\Bilibili.lnk"
   RMDir "$SMPROGRAMS\MaaPetit"
+  Delete "$DESKTOP\MaaPetit.lnk"
   Delete "$DESKTOP\Bilibili.lnk"
   Delete "$INSTDIR\Uninstall.exe"
   ; 7. Delete runtime data directories only when user opted in interactively.
