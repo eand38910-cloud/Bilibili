@@ -3,7 +3,7 @@
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 
-Name "MaaPetit"
+Name "Bilibili"
 OutFile "${OUTPUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\MaaPetit"
 InstallDirRegKey HKCU "Software\MaaPetit" "InstallDir"
@@ -38,14 +38,14 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_LANGUAGE "English"
 
-LangString Core ${LANG_SIMPCHINESE} "MaaPetit 程序文件（必需）"
-LangString Core ${LANG_ENGLISH} "MaaPetit application (required)"
+LangString Core ${LANG_SIMPCHINESE} "Bilibili 程序文件（必需）"
+LangString Core ${LANG_ENGLISH} "Bilibili application (required)"
 LangString StartMenu ${LANG_SIMPCHINESE} "开始菜单快捷方式"
 LangString StartMenu ${LANG_ENGLISH} "Start menu shortcut"
 LangString Desktop ${LANG_SIMPCHINESE} "桌面快捷方式"
 LangString Desktop ${LANG_ENGLISH} "Desktop shortcut"
-LangString Running ${LANG_SIMPCHINESE} "MaaPetit、maapetitd 或内置 Python 正在运行。请先关闭程序，再继续安装或卸载。"
-LangString Running ${LANG_ENGLISH} "MaaPetit, maapetitd or the embedded Python runtime is running. Close it before installing or uninstalling."
+LangString Running ${LANG_SIMPCHINESE} "Bilibili、maapetitd 或内置 Python 正在运行。请先关闭程序，再继续安装或卸载。"
+LangString Running ${LANG_ENGLISH} "Bilibili, maapetitd or the embedded Python runtime is running. Close it before installing or uninstalling."
 LangString InvalidPath ${LANG_SIMPCHINESE} "请选择独立的用户可写目录。不能使用磁盘根目录、系统临时目录或 Program Files。"
 LangString InvalidPath ${LANG_ENGLISH} "Choose a separate writable user folder, outside drive roots, Temp and Program Files."
 LangString KeepData ${LANG_SIMPCHINESE} "是否同时删除本目录中的配置、缓存、日志、诊断导出包，以及当前 Windows 账户下 MaaPetit 共享的系统凭据与配置加密主密钥？删除主密钥后，其他副本及历史备份中的加密字段可能无法恢复。选择“否”保留用户数据和凭据（推荐）。"
@@ -342,6 +342,7 @@ loop:
   System::Call '*$1(i, i, i.r4)'
   System::Call '*$1(i, i, i, p, i, i, i, i, i, &w260.r2)'
   StrCmp $2 "Bilibili.exe" found
+  StrCmp $2 "MaaPetit.exe" found
   StrCmp $2 "maapetitd.exe" found
   StrCmp $INSTDIR "" next
   StrCmp $2 "python.exe" inspect_python
@@ -649,9 +650,9 @@ core_files_ready:
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\MaaPetit" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "MaaPetit"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Bilibili"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "MaaPetit contributors"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Bilibili contributors"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\Bilibili.exe"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
@@ -662,10 +663,10 @@ core_files_ready:
 SectionEnd
 Section "$(StartMenu)" SEC_START
   CreateDirectory "$SMPROGRAMS\MaaPetit"
-  CreateShortcut "$SMPROGRAMS\MaaPetit\MaaPetit.lnk" "$INSTDIR\Bilibili.exe"
+  CreateShortcut "$SMPROGRAMS\MaaPetit\Bilibili.lnk" "$INSTDIR\Bilibili.exe"
 SectionEnd
 Section /o "$(Desktop)" SEC_DESKTOP
-  CreateShortcut "$DESKTOP\MaaPetit.lnk" "$INSTDIR\Bilibili.exe"
+  CreateShortcut "$DESKTOP\Bilibili.lnk" "$INSTDIR\Bilibili.exe"
 SectionEnd
 
 Function un.CleanLegacyRunKeys
@@ -818,9 +819,9 @@ Section "Uninstall"
   ${EndIf}
   ; 6. Delete only the installed runtime manifest, not arbitrary user files.
   !include "${UNINSTALL_FILES}"
-  Delete "$SMPROGRAMS\MaaPetit\MaaPetit.lnk"
+  Delete "$SMPROGRAMS\MaaPetit\Bilibili.lnk"
   RMDir "$SMPROGRAMS\MaaPetit"
-  Delete "$DESKTOP\MaaPetit.lnk"
+  Delete "$DESKTOP\Bilibili.lnk"
   Delete "$INSTDIR\Uninstall.exe"
   ; 7. Delete runtime data directories only when user opted in interactively.
   IfSilent keep_data
