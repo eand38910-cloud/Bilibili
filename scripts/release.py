@@ -518,7 +518,7 @@ def collect_dependency_licenses(output: Path):
     print(f"Preserved license files for {len(index)} installed JS/Rust dependencies.", flush=True)
 
 
-# Repo files outside client/ embedded into mxu.exe via Rust include_str!() at build time.
+# Repo files outside client/ embedded into Bilibili.exe via Rust include_str!() at build time.
 CLIENT_EMBEDDED_INPUTS = (
     "build/update-mirrors.json",
     "resource/data/diagnostic_images.json",
@@ -570,7 +570,7 @@ def client_embedded_input_hashes() -> dict[str, str]:
 
 def validate_client_cache(cache_dir: Path) -> tuple[Path, Path]:
     cache_dir = cache_dir.resolve()
-    exe_path = cache_dir / "mxu.exe"
+    exe_path = cache_dir / "Bilibili.exe"
     licenses_dir = cache_dir / "licenses/dependencies"
     meta_path = cache_dir / "meta.json"
     for required in (exe_path, cache_dir / "maapetitd.exe", licenses_dir / "index.json", meta_path):
@@ -590,7 +590,7 @@ def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> 
     if cache_dir.exists():
         shutil.rmtree(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(executable, cache_dir / "mxu.exe")
+    shutil.copy2(executable, cache_dir / "Bilibili.exe")
     shutil.copy2(executable.with_name("maapetitd.exe"), cache_dir / "maapetitd.exe")
     shutil.copytree(licenses_dir, cache_dir / "licenses/dependencies")
     meta = {
@@ -848,15 +848,15 @@ def main():
     verify = sub.add_parser("verify-runtime", help="Verify an already prepared runtime")
     verify.add_argument("--output", type=Path, required=True)
     release = sub.add_parser("package", help="Package a newly built executable with a clean runtime")
-    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/mxu.exe")
+    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/Bilibili.exe")
     release.add_argument("--installer", choices=("auto", "required", "skip"), default="auto")
     installer = sub.add_parser("installer", help="Build an NSIS installer from a portable ZIP or clean staged runtime")
     installer.add_argument("--input", type=Path, required=True)
     installer.add_argument("--output", type=Path)
     release.add_argument("--client-cache", type=Path, default=None,
-                         help="Reuse a verified prebuilt client cache directory (mxu.exe + dependency licenses)")
+                         help="Reuse a verified prebuilt client cache directory (Bilibili.exe + dependency licenses)")
     release.add_argument("--save-client-cache", type=Path, default=None,
-                         help="Save freshly built mxu.exe and dependency licenses to a cache directory")
+                         help="Save freshly built Bilibili.exe and dependency licenses to a cache directory")
     args = parser.parse_args()
     if args.command == "check":
         files = verify_source()
